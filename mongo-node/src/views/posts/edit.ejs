@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Social Media - Editar Post</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body class="grey lighten-4">
+
+  <nav>
+    <div class="nav-wrapper teal">
+      <a href="/" class="brand-logo center">Social Media</a>
+      <ul id="nav-mobile" class="left hide-on-med-and-down">
+        <li><a href="/posts" class="waves-effect">
+          <i class="material-icons left">arrow_back</i>Volver
+        </a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="row" style="margin-top: 30px;">
+      <div class="col s12 m8 offset-m2 l6 offset-l3">
+        
+        <div class="card">
+          <div class="card-content">
+            <span class="card-title center-align">
+              <i class="material-icons left">edit</i>Editar Post
+            </span>
+            
+            <form method="POST" action="/posts/<%= post._id %>/update">
+              
+              <div class="row">
+                <div class="col s12">
+                  <div class="chip">
+                    <i class="material-icons">person</i>
+                    Autor: <%= post.user ? post.user.name + ' ' + post.user.lastName : 'Usuario desconocido' %>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="input-field col s12">
+                  <input type="text" id="title" name="title" required 
+                         minlength="5" maxlength="30" data-length="30" 
+                         value="<%= post.title %>">
+                  <label for="title" class="active">Título *</label>
+                  <span class="helper-text">Entre 5 y 30 caracteres</span>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="input-field col s12">
+                  <textarea id="content" name="content" class="materialize-textarea" 
+                           required minlength="10" data-length="500"><%= post.content %></textarea>
+                  <label for="content" class="active">Contenido *</label>
+                  <span class="helper-text">Mínimo 10 caracteres</span>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="input-field col s12">
+                  <input type="url" id="imageUrl" name="imageUrl" 
+                         value="<%= post.imageUrl || '' %>">
+                  <label for="imageUrl" class="<%= post.imageUrl ? 'active' : '' %>">URL de Imagen (opcional)</label>
+                  <span class="helper-text">Ingresa la URL completa de la imagen</span>
+                </div>
+              </div>
+
+              <% if (post.imageUrl) { %>
+                <div class="row">
+                  <div class="col s12">
+                    <div class="card">
+                      <div class="card-image">
+                        <img src="<%= post.imageUrl %>" alt="Imagen actual" 
+                             style="height: 200px; object-fit: cover;">
+                      </div>
+                      <div class="card-content">
+                        <span class="card-title">Imagen actual</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% } %>
+
+              <div class="row">
+                <div class="input-field col s12">
+                  <input type="text" id="hashtags" name="hashtags" 
+                         value="<%= post.hashtags ? post.hashtags.join(', ') : '' %>"
+                         placeholder="tecnología, javascript, nodejs">
+                  <label for="hashtags" class="<%= post.hashtags && post.hashtags.length > 0 ? 'active' : '' %>">Hashtags (opcional)</label>
+                  <span class="helper-text">Separa los hashtags con comas</span>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col s12">
+                  <div class="card-panel grey lighten-4">
+                    <p><strong>Creado:</strong> <%= new Date(post.createdAt).toLocaleString('es-ES') %></p>
+                    <% if (post.updatedAt) { %>
+                      <p><strong>Última actualización:</strong> <%= new Date(post.updatedAt).toLocaleString('es-ES') %></p>
+                    <% } %>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row center-align">
+                <div class="col s12">
+                  <button type="submit" class="btn-large waves-effect waves-light teal">
+                    <i class="material-icons left">save</i>Actualizar Post
+                  </button>
+                  <a href="/posts" class="btn-large waves-effect waves-light grey" style="margin-left: 10px;">
+                    <i class="material-icons left">cancel</i>Cancelar
+                  </a>
+                </div>
+              </div>
+
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      var textInputs = document.querySelectorAll('input[data-length], textarea[data-length]');
+      M.CharacterCounter.init(textInputs);
+
+      const imageUrlInput = document.getElementById('imageUrl');
+      imageUrlInput.addEventListener('blur', function() {
+        const url = this.value;
+        if (url) {
+          let preview = document.getElementById('image-preview');
+          if (!preview) {
+            preview = document.createElement('div');
+            preview.id = 'image-preview';
+            preview.style.marginTop = '10px';
+            this.parentNode.appendChild(preview);
+          }
+          
+          preview.innerHTML = `
+            <div class="card">
+              <div class="card-image">
+                <img src="${url}" alt="Preview" style="height: 200px; object-fit: cover;" 
+                     onerror="this.parentElement.parentElement.style.display='none'">
+              </div>
+              <div class="card-content">
+                <span class="card-title">Nueva vista previa</span>
+              </div>
+            </div>
+          `;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

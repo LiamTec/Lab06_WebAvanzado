@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Social Media - Crear Post</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body class="grey lighten-4">
+
+  <nav>
+    <div class="nav-wrapper teal">
+      <a href="/" class="brand-logo center">Social Media</a>
+      <ul id="nav-mobile" class="left hide-on-med-and-down">
+        <li><a href="/posts" class="waves-effect">
+          <i class="material-icons left">arrow_back</i>Volver
+        </a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="row" style="margin-top: 30px;">
+      <div class="col s12 m8 offset-m2 l6 offset-l3">
+        
+        <div class="card">
+          <div class="card-content">
+            <span class="card-title center-align">
+              <i class="material-icons left">create</i>Crear Nuevo Post
+            </span>
+            
+            <form method="POST" action="/posts/create">
+              
+              <div class="row">
+                <div class="input-field col s12">
+                  <select name="userId" id="userId" required>
+                    <option value="" disabled selected>Selecciona un usuario</option>
+                    <% users.forEach(user => { %>
+                      <option value="<%= user._id %>"><%= user.name %> <%= user.lastName %></option>
+                    <% }); %>
+                  </select>
+                  <label for="userId">Usuario *</label>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="input-field col s12">
+                  <input type="text" id="title" name="title" required 
+                         minlength="5" maxlength="30" data-length="30">
+                  <label for="title">Título *</label>
+                  <span class="helper-text">Entre 5 y 30 caracteres</span>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="input-field col s12">
+                  <textarea id="content" name="content" class="materialize-textarea" 
+                           required minlength="10" data-length="500"></textarea>
+                  <label for="content">Contenido *</label>
+                  <span class="helper-text">Mínimo 10 caracteres</span>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="input-field col s12">
+                  <input type="url" id="imageUrl" name="imageUrl">
+                  <label for="imageUrl">URL de Imagen (opcional)</label>
+                  <span class="helper-text">Ingresa la URL completa de la imagen</span>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="input-field col s12">
+                  <input type="text" id="hashtags" name="hashtags" 
+                         placeholder="tecnología, javascript, nodejs">
+                  <label for="hashtags">Hashtags (opcional)</label>
+                  <span class="helper-text">Separa los hashtags con comas</span>
+                </div>
+              </div>
+
+              <div class="row center-align">
+                <div class="col s12">
+                  <button type="submit" class="btn-large waves-effect waves-light teal">
+                    <i class="material-icons left">save</i>Crear Post
+                  </button>
+                  <a href="/posts" class="btn-large waves-effect waves-light grey" style="margin-left: 10px;">
+                    <i class="material-icons left">cancel</i>Cancelar
+                  </a>
+                </div>
+              </div>
+
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      var selects = document.querySelectorAll('select');
+      M.FormSelect.init(selects);
+      
+      var textInputs = document.querySelectorAll('input[data-length], textarea[data-length]');
+      M.CharacterCounter.init(textInputs);
+      
+      const imageUrlInput = document.getElementById('imageUrl');
+      imageUrlInput.addEventListener('blur', function() {
+        const url = this.value;
+        if (url) {
+          let preview = document.getElementById('image-preview');
+          if (!preview) {
+            preview = document.createElement('div');
+            preview.id = 'image-preview';
+            preview.style.marginTop = '10px';
+            this.parentNode.appendChild(preview);
+          }
+          
+          preview.innerHTML = `
+            <div class="card">
+              <div class="card-image">
+                <img src="${url}" alt="Preview" style="height: 200px; object-fit: cover;" 
+                     onerror="this.parentElement.parentElement.style.display='none'">
+              </div>
+              <div class="card-content">
+                <span class="card-title">Vista previa de la imagen</span>
+              </div>
+            </div>
+          `;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

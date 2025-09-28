@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Social Media - Posts</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    .card {
+      transition: all 0.3s ease;
+      margin-bottom: 20px;
+    }
+    .card:hover {
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      transform: translateY(-2px);
+    }
+    .card-action .btn-flat {
+      min-width: auto;
+      padding: 0 8px;
+    }
+    .card-action .btn-flat:hover {
+      background-color: rgba(0,0,0,0.05);
+      border-radius: 4px;
+    }
+    .material-icons.tiny {
+      font-size: 16px;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+  </style>
+</head>
+<body class="grey lighten-4">
+
+  <nav>
+    <div class="nav-wrapper teal">
+      <a href="/" class="brand-logo center">Social Media</a>
+      <ul id="nav-mobile" class="right hide-on-med-and-down">
+        <li><a href="/posts/new" class="waves-effect waves-light btn white teal-text">
+          <i class="material-icons left">add</i>Nuevo Post
+        </a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="row" style="margin-top: 20px;">
+      <div class="col s12">
+        <h4 class="center-align">Posts de Social Media</h4>
+        
+        <% if (posts && posts.length > 0) { %>
+          <div class="row">
+            <% posts.forEach(post => { %>
+              <div class="col s12 m6 l4">
+                <div class="card">
+                  <% if (post.imageUrl) { %>
+                    <div class="card-image">
+                      <img src="<%= post.imageUrl %>" alt="Imagen del post" style="height: 200px; object-fit: cover;">
+                    </div>
+                  <% } %>
+                  
+                  <div class="card-content">
+                    <span class="card-title"><%= post.title %></span>
+                    <p><%= post.content %></p>
+                    
+                    <% if (post.hashtags && post.hashtags.length > 0) { %>
+                      <p>
+                        <strong>Hashtags:</strong><br>
+                        <% post.hashtags.forEach(hashtag => { %>
+                          <span class="chip">#<%= hashtag %></span>
+                        <% }); %>
+                      </p>
+                    <% } %>
+                    
+                    <div class="right-align">
+                      <small class="grey-text">
+                        <i class="material-icons tiny">schedule</i>
+                        <%= new Date(post.createdAt).toLocaleDateString('es-ES') %>
+                      </small>
+                    </div>
+                  </div>
+                  
+                  <div class="card-action">
+                    <div class="row valign-wrapper" style="margin-bottom: 0;">
+                      <div class="col s8">
+                        <span class="grey-text">
+                          <i class="material-icons tiny">person</i>
+                          <%= post.user ? post.user.name + ' ' + post.user.lastName : 'Usuario desconocido' %>
+                        </span>
+                      </div>
+                      <div class="col s4 right-align">
+                        <a href="/posts/<%= post._id %>/edit" class="btn-flat waves-effect tooltipped" 
+                           data-position="top" data-tooltip="Editar post"
+                           style="padding: 0 8px; margin: 0;">
+                          <i class="material-icons teal-text">edit</i>
+                        </a>
+                        
+                        <form style="display: inline-block; margin: 0;" method="POST" action="/posts/<%= post._id %>/delete" 
+                              onsubmit="return confirm('¿Estás seguro de que quieres eliminar este post?')">
+                          <button type="submit" class="btn-flat waves-effect tooltipped" 
+                                  data-position="top" data-tooltip="Eliminar post"
+                                  style="padding: 0 8px; margin: 0;">
+                            <i class="material-icons red-text">delete</i>
+                          </button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        <% } else { %>
+          <div class="center-align" style="margin-top: 50px;">
+            <i class="material-icons large grey-text">post_add</i>
+            <h5 class="grey-text">No hay posts aún</h5>
+            <p class="grey-text">¡Sé el primero en crear un post!</p>
+            <a href="/posts/new" class="btn-large waves-effect waves-light teal">
+              <i class="material-icons left">add</i>Crear Primer Post
+            </a>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="fixed-action-btn">
+    <a class="btn-floating btn-large teal" href="/posts/new">
+      <i class="large material-icons">add</i>
+    </a>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      var elems = document.querySelectorAll('.tooltipped');
+      var instances = M.Tooltip.init(elems);
+    });
+  </script>
+</body>
+</html>
